@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Panel - Sizzler</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root{
+      --sidebar-width: 260px;
+      --accent: #B58C67; /* user's requested theme color */
+    }
+    body{
+      min-height:100vh;
+      background:#f5f7fb;
+    }
+    /* Sidebar */
+    .sidebar{
+      width:var(--sidebar-width);
+      position:fixed;
+      top:0;left:0;bottom:0;
+      padding:1rem 0.5rem;
+      background:#0f1724;
+      color:#fff;
+      overflow:auto;
+    }
+    .sidebar .brand{
+      font-weight:700;font-size:1.15rem;color:var(--accent);letter-spacing:1px;
+      padding:0.5rem 0.5rem;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem
+    }
+    .sidebar a{color:rgba(255,255,255,.85);}
+    .sidebar .nav-link.active{background:rgba(255,255,255,0.03);border-radius:8px}
+
+    /* Main content */
+    .main{
+      margin-left:var(--sidebar-width);
+      padding:1.25rem;
+      transition:margin-left .2s ease;
+    }
+
+    /* Compact (collapsed) sidebar */
+    .sidebar-collapsed .sidebar{width:72px}
+    .sidebar-collapsed .main{margin-left:72px}
+    .sidebar-collapsed .sidebar .nav-label{display:none}
+    .sidebar-collapsed .sidebar .brand{justify-content:center}
+
+    /* Card header accent */
+    .card-header-accent{border-left:6px solid var(--accent)}
+
+    /* Small helpers */
+    .profile-pic{width:42px;height:42px;border-radius:8px;object-fit:cover}
+    .table-actions i{cursor:pointer;margin-right:.6rem}
+
+    @media (max-width: 992px){
+      .sidebar{position:relative;width:100%;height:auto}
+      .main{margin-left:0}
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app" class="d-flex">
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar shadow">
+      <div class="brand px-3">
+        <i class="fa-solid fa-fire" style="color:var(--accent)"></i>
+        <span class="ms-1">Sizzler Admin</span>
+      </div>
+
+      <div class="px-3 mb-3">
+        <div class="d-flex align-items-center gap-2">
+          <img src="https://i.pravatar.cc/60" alt="avatar" class="profile-pic">
+          <div>
+            <div style="font-weight:600">Admin Name</div>
+            <div style="font-size:.85rem;color:rgba(255,255,255,.6)">Administrator</div>
+          </div>
+        </div>
+      </div>
+
+      <hr style="border-color:rgba(255,255,255,.06)"/>
+
+      <ul class="nav flex-column px-2">
+        <li class="nav-item mb-1"><a class="nav-link d-flex align-items-center active px-3 py-2" href="#"><i class="fa-solid fa-gauge me-3"></i><span class="nav-label">Dashboard</span></a></li>
+        <li class="nav-item mb-1"><a class="nav-link d-flex align-items-center px-3 py-2" href="#users"><i class="fa-solid fa-users me-3"></i><span class="nav-label">Users</span></a></li>
+        <li class="nav-item mb-1"><a class="nav-link d-flex align-items-center px-3 py-2" href="#orders"><i class="fa-solid fa-receipt me-3"></i><span class="nav-label">Orders</span></a></li>
+        <li class="nav-item mb-1"><a class="nav-link d-flex align-items-center px-3 py-2" href="#products"><i class="fa-solid fa-box-open me-3"></i><span class="nav-label">Products</span></a></li>
+        <li class="nav-item mb-1"><a class="nav-link d-flex align-items-center px-3 py-2" href="#settings"><i class="fa-solid fa-gear me-3"></i><span class="nav-label">Settings</span></a></li>
+      </ul>
+
+      <div class="mt-4 px-3">
+        <button id="toggleBtn" class="btn btn-outline-light w-100"><i class="fa-solid fa-angle-left"></i> <span class="nav-label">Collapse</span></button>
+      </div>
+
+    </nav>
+
+    <!-- MAIN -->
+    <div class="main w-100">
+
+      <!-- Topbar -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex align-items-center gap-3">
+          <button id="mobileMenuBtn" class="btn btn-light d-lg-none"><i class="fa-solid fa-bars"></i></button>
+          <h4 class="mb-0">Dashboard</h4>
+          <small class="text-muted">Overview & stats</small>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <div class="input-group d-none d-md-block" style="min-width:260px">
+            <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input class="form-control" placeholder="Search..." />
+          </div>
+          <div class="dropdown">
+            <a class="d-flex align-items-center text-decoration-none" href="#" data-bs-toggle="dropdown">
+              <img src="https://i.pravatar.cc/44" class="rounded-circle me-2" alt="me">
+              <strong>Admin</strong>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="#">Profile</a></li>
+              <li><a class="dropdown-item" href="#">Settings</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="#">Logout</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAT CARDS -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="card card-header-accent shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-1">Total Users</h6>
+                  <h4 class="mb-0">3,482</h4>
+                </div>
+                <div><i class="fa-solid fa-users fa-2x text-muted"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card card-header-accent shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-1">New Orders</h6>
+                  <h4 class="mb-0">128</h4>
+                </div>
+                <div><i class="fa-solid fa-cart-shopping fa-2x text-muted"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card card-header-accent shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-1">Revenue</h6>
+                  <h4 class="mb-0">$12,480</h4>
+                </div>
+                <div><i class="fa-solid fa-dollar-sign fa-2x text-muted"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card card-header-accent shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-1">Products</h6>
+                  <h4 class="mb-0">72</h4>
+                </div>
+                <div><i class="fa-solid fa-box fa-2x text-muted"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN ROW -->
+      <div class="row g-4">
+        <!-- LEFT: Chart placeholder / recent orders -->
+        <div class="col-lg-8">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Recent Orders</h5>
+                <div>
+                  <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#newOrderModal"><i class="fa-solid fa-plus"></i> New</button>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead class="table-light">
+                    <tr>
+                      <th>#</th>
+                      <th>Customer</th>
+                      <th>Items</th>
+                      <th>Total</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>1001</td>
+                      <td>Ali Khan</td>
+                      <td>3</td>
+                      <td>$34.00</td>
+                      <td><span class="badge bg-success">Completed</span></td>
+                      <td class="table-actions"><i class="fa-solid fa-eye" title="View"></i><i class="fa-solid fa-pen" title="Edit"></i><i class="fa-solid fa-trash text-danger" title="Delete"></i></td>
+                    </tr>
+                    <tr>
+                      <td>1002</td>
+                      <td>Saima</td>
+                      <td>1</td>
+                      <td>$12.00</td>
+                      <td><span class="badge bg-warning text-dark">Pending</span></td>
+                      <td class="table-actions"><i class="fa-solid fa-eye" title="View"></i><i class="fa-solid fa-pen" title="Edit"></i></td>
+                    </tr>
+                    <tr>
+                      <td>1003</td>
+                      <td>Usman</td>
+                      <td>2</td>
+                      <td>$22.00</td>
+                      <td><span class="badge bg-danger">Cancelled</span></td>
+                      <td class="table-actions"><i class="fa-solid fa-eye" title="View"></i></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Quick stats, forms -->
+        <div class="col-lg-4">
+          <div class="card shadow-sm mb-3">
+            <div class="card-body">
+              <h6 class="mb-3">Quick Actions</h6>
+              <div class="d-grid gap-2">
+                <button class="btn btn-outline-dark">Manage Users</button>
+                <button class="btn btn-outline-dark">Add Product</button>
+                <button class="btn btn-outline-dark">View Reports</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h6 class="mb-3">Create Product</h6>
+              <form id="productForm">
+                <div class="mb-2">
+                  <label class="form-label">Product Name</label>
+                  <input class="form-control" placeholder="e.g. Sizzler Special" required>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">Price</label>
+                  <input type="number" class="form-control" placeholder="0.00" required>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">Category</label>
+                  <select class="form-select"><option>Food</option><option>Beverage</option></select>
+                </div>
+                <div class="d-grid"><button class="btn btn-primary" type="submit">Save</button></div>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <footer class="mt-5 text-center">
+        <small class="text-muted">© <strong>Sizzler</strong> Admin Panel</small>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- New Order Modal -->
+  <div class="modal fade" id="newOrderModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Create New Order</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="orderForm">
+            <div class="mb-3">
+              <label class="form-label">Customer</label>
+              <input class="form-control" required>
+            </div>
+            <div class="row g-2">
+              <div class="col-md-6 mb-2">
+                <label class="form-label">Items</label>
+                <input class="form-control" required>
+              </div>
+              <div class="col-md-6 mb-2">
+                <label class="form-label">Total</label>
+                <input type="number" class="form-control" required>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-primary" id="createOrderBtn">Create</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap bundle (includes Popper) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Sidebar toggle
+    const app = document.getElementById('app');
+    const toggleBtn = document.getElementById('toggleBtn');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+
+    toggleBtn.addEventListener('click', ()=>{
+      app.classList.toggle('sidebar-collapsed');
+      // change icon
+      const icon = toggleBtn.querySelector('i');
+      if(app.classList.contains('sidebar-collapsed')) icon.classList.replace('fa-angle-left','fa-angle-right');
+      else icon.classList.replace('fa-angle-right','fa-angle-left');
+    });
+
+    mobileMenuBtn.addEventListener('click', ()=>{
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('d-none');
+    });
+
+    // Simple form handlers (mock)
+    document.getElementById('productForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      alert('Product saved (mock)');
+      e.target.reset();
+    });
+
+    document.getElementById('createOrderBtn').addEventListener('click', ()=>{
+      const orderModal = bootstrap.Modal.getInstance(document.getElementById('newOrderModal'));
+      alert('Order created (mock)');
+      if(orderModal) orderModal.hide();
+    });
+
+    // Table action icons (delegation)
+    document.querySelectorAll('.table-actions i').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const title = btn.getAttribute('title') || 'Action';
+        alert(title + ' clicked (mock)');
+      });
+    });
+  </script>
+</body>
+</html>
